@@ -9,6 +9,8 @@ const PAN = { start: 0.36, duration: 0.6 }
 const STEP_AT = [0, 0.62, 0.9]
 
 const BLUE = '#1C43FD'
+/** Onde o topo dos "o" começa, em fração da altura da caixa da palavra (medido na Manrope). */
+const O_TOP = 0.28
 
 const stepFor = (progress: number) => STEP_AT.findLastIndex((at) => progress >= at)
 
@@ -40,10 +42,13 @@ export function useJourneyScroll(scope: RefObject<HTMLElement | null>, distanceK
       const restY = () =>
         Math.max(stage.clientHeight - wordHeight() * 0.6, heroBottom() + kick.offsetHeight + 40)
       const raisedY = () => stage.clientHeight * 0.31 - wordHeight() / 2
+      // a frase fica colada nos "o", não na caixa da palavra (que tem respiro acima deles)
+      const kickY = (wordY: number) =>
+        wordY + wordHeight() * O_TOP - kick.offsetHeight - Math.max(12, wordHeight() * 0.06)
       const panEndX = () => Math.min(margin(), innerWidth - word.scrollWidth - margin())
 
       gsap.set(word, { x: margin, y: restY })
-      gsap.set(kick, { xPercent: -50, y: () => restY() - kick.offsetHeight - 16 })
+      gsap.set(kick, { xPercent: -50, y: () => kickY(restY()) })
 
       const counter = { progress: 0 }
       const renderKm = () => {
@@ -58,7 +63,7 @@ export function useJourneyScroll(scope: RefObject<HTMLElement | null>, distanceK
       })
         .to('.hero', { y: -90, autoAlpha: 0, duration: 0.15, ease: 'power1.in' }, 0.03)
         .to(word, { y: raisedY, duration: 0.2, ease: EASE.inOut }, 0.1)
-        .to(kick, { y: () => stage.clientHeight * 0.13, duration: 0.2, ease: EASE.inOut }, 0.1)
+        .to(kick, { y: () => kickY(raisedY()), duration: 0.2, ease: EASE.inOut }, 0.1)
         .to(stage, { backgroundColor: BLUE, duration: 0.1 }, 0.16)
         .to([word, kick], { color: '#fff', duration: 0.1 }, 0.16)
         .fromTo('.journey__route-scene', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.26)
