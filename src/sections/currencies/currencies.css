@@ -1,0 +1,94 @@
+.currencies {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.currencies__copy {
+  position: absolute;
+  top: clamp(56px, 10vh, 110px);
+  right: 0;
+  left: 0;
+  padding: 0 var(--gutter);
+  text-align: center;
+  pointer-events: none;
+}
+
+.currencies__title {
+  margin: 0;
+  font-size: clamp(38px, 5.6vw, 88px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.currencies__title span {
+  display: block;
+}
+
+.currencies__subtitle {
+  color: var(--slate);
+}
+
+.currencies__hint {
+  margin: 18px 0 0;
+  color: var(--slate-2);
+  font-size: 15px;
+}
+
+/* ---------- moedas ---------- */
+.coin {
+  --coin-lift: 0 0 0 transparent;
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  will-change: transform;
+}
+
+.coin.is-held {
+  --coin-lift: 0 24px 48px -16px rgba(13, 25, 56, 0.35);
+  z-index: 2;
+  cursor: grabbing;
+}
+
+.coin span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: var(--coin-ring, 0 0 transparent), var(--coin-lift);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  transition: box-shadow 0.2s var(--ease-out);
+}
+
+.coin--usd span {
+  background: var(--blue);
+  color: #fff;
+}
+
+.coin--eur span {
+  --coin-ring: inset 0 0 0 4px var(--blue);
+  background: #fff;
+  color: var(--blue);
+}
+
+.coin--brl span {
+  background: var(--navy);
+  color: #fff;
+}
+
+.coin--usdt span {
+  background: var(--mist);
+  color: var(--blue);
+}
