@@ -1,0 +1,242 @@
+.payout .stage {
+  background: var(--navy);
+  color: #fff;
+}
+
+.payout__problem {
+  position: absolute;
+  top: 21%;
+  left: 50%;
+  width: min(560px, 88vw);
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.payout__problem h2,
+.payout__answer {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.payout__problem p {
+  max-width: 36ch;
+  margin: 16px auto 0;
+  color: var(--slate-2);
+  font-size: 16px;
+}
+
+.payout__days {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--slate);
+  font-size: clamp(72px, 23vw, 340px);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.065em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.payout__strike {
+  position: absolute;
+  top: 46%;
+  right: -4%;
+  left: -4%;
+  height: 0.075em;
+  border-radius: 1em;
+  background: var(--blue);
+  rotate: -4deg;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.payout__answer {
+  position: absolute;
+  top: 10%;
+  right: 0;
+  left: 0;
+  width: min(640px, 88vw);
+  margin: 0 auto;
+  visibility: hidden;
+  line-height: 1.08;
+  text-align: center;
+}
+
+/* ---------- linha do tempo ---------- */
+.payout__timeline {
+  --time-col: 92px;
+  --dot-col: 40px;
+  position: absolute;
+  top: calc(10% + clamp(110px, 15vh, 150px));
+  right: 0;
+  left: 0;
+  width: min(620px, 92vw);
+  margin: 0 auto;
+  visibility: hidden;
+}
+
+.payout__track {
+  position: absolute;
+  left: calc(var(--time-col) + var(--dot-col) / 2 - 1px);
+  width: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.payout__track i {
+  position: absolute;
+  inset: 0;
+  background: var(--blue);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.payout__steps {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.payout-step {
+  display: grid;
+  grid-template-columns: var(--time-col) var(--dot-col) minmax(0, 1fr);
+  align-items: start;
+  padding-bottom: clamp(12px, 2.4vh, 24px);
+}
+
+.payout-step time {
+  grid-column: 1;
+  padding-top: 22px;
+  color: var(--blue-200);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  opacity: 0.35;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.payout-step__dot {
+  grid-column: 2;
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: 14px;
+  height: 14px;
+  margin-top: 27px;
+  border-radius: 50%;
+  background: var(--slate);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s var(--ease-out);
+}
+
+.payout-step__card {
+  grid-column: 3;
+  padding: 18px 22px 20px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  transform: translateX(24px);
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.5s var(--ease-out);
+}
+
+.payout-step.is-on time {
+  opacity: 1;
+}
+
+.payout-step.is-on .payout-step__dot {
+  background: var(--blue);
+  box-shadow: 0 0 0 6px rgba(28, 67, 253, 0.3);
+}
+
+.payout-step.is-on .payout-step__card {
+  opacity: 1;
+  transform: none;
+}
+
+.payout-step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.payout-step__status {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(28, 67, 253, 0.3);
+  color: var(--blue-200);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.payout-step__amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.payout-step__amount .flags {
+  font-size: 20px;
+}
+
+.payout-step__card h3 {
+  margin: 0 0 4px;
+  font-size: clamp(19px, 1.6vw, 22px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.payout-step__card p {
+  margin: 0;
+  color: var(--slate-2);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* a última etapa é o destino: card azul */
+.payout-step:last-child .payout-step__card {
+  background: var(--blue);
+  box-shadow: none;
+}
+
+.payout-step:last-child .payout-step__status {
+  background: #fff;
+  color: var(--blue);
+}
+
+.payout-step:last-child .payout-step__card p {
+  color: var(--mist);
+}
+
+@media (max-width: 760px) {
+  .payout__timeline {
+    --time-col: 0px;
+    --dot-col: 32px;
+  }
+
+  .payout-step time {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .payout-step__card {
+    transform: none;
+  }
+}
