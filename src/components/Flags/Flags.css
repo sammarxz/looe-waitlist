@@ -1,0 +1,18 @@
+.flags {
+  display: inline-flex;
+  vertical-align: -0.12em;
+}
+
+.flags__flag {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.09em var(--flag-ring, var(--paper));
+}
+
+.flags__flag + .flags__flag {
+  margin-left: -0.24em;
+}

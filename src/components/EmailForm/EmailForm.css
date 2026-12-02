@@ -1,0 +1,94 @@
+.email-form {
+  width: 100%;
+}
+
+.email-form__field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 6px 22px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(13, 25, 56, 0.08),
+    0 18px 40px -24px rgba(13, 25, 56, 0.25);
+  transition: box-shadow 0.2s var(--ease-out);
+}
+
+.email-form__field:focus-within {
+  box-shadow:
+    0 0 0 2px var(--blue),
+    0 18px 40px -24px rgba(13, 25, 56, 0.25);
+}
+
+.email-form__input {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--navy);
+  font: 500 16px var(--font);
+}
+
+.email-form__input::placeholder {
+  color: var(--slate-2);
+}
+
+.email-form__button {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font: 700 16px var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.16s var(--ease-out),
+    background-color 0.2s ease;
+}
+
+.email-form__button:active {
+  transform: scale(0.97);
+}
+
+.email-form__button--blue {
+  background: var(--blue);
+}
+
+.email-form__button--navy {
+  background: var(--navy);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .email-form__button--blue:hover {
+    background: var(--blue-hover);
+  }
+
+  .email-form__button--navy:hover {
+    background: var(--navy-hover);
+  }
+}
+
+.email-form__note {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--slate);
+}
+
+.email-form__note--error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* sobre fundo azul */
+.email-form--navy .email-form__note {
+  color: var(--blue-200);
+  text-align: center;
+}
+
+.email-form--navy .email-form__note--error {
+  color: #fff;
+  font-weight: 700;
+}
