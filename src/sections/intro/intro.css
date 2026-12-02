@@ -1,0 +1,255 @@
+.intro .stage {
+  background: var(--paper);
+}
+
+/* ---------- cena 1: hero ---------- */
+.hero {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(28px, 5vh, 52px) var(--gutter) 0;
+  text-align: center;
+}
+
+.hero__logo {
+  margin-bottom: clamp(20px, 4.4vh, 48px);
+  color: var(--blue);
+}
+
+.hero__title {
+  max-width: 11ch;
+  margin: 0;
+  font-size: clamp(52px, 9.2vw, 138px);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.hero__lede {
+  max-width: 31ch;
+  margin: clamp(16px, 3vh, 30px) 0 clamp(16px, 3vh, 28px);
+  font-size: clamp(19px, 1.85vw, 26px);
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+
+.hero__soft {
+  color: var(--slate);
+}
+
+.hero__icon {
+  display: inline-block;
+  width: 1.18em;
+  height: 1.18em;
+  margin-left: 0.02em;
+  vertical-align: -0.26em;
+}
+
+.hero__icon--before {
+  margin: 0 -0.04em 0 0;
+}
+
+.hero__cta {
+  width: min(460px, 100%);
+}
+
+.hero__joined {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.hero__joined button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.hero__proof {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  color: var(--slate);
+  font-size: 14px;
+}
+
+.hero__avatars {
+  display: flex;
+}
+
+.hero__avatars i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: -8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--paper);
+  color: #fff;
+  font: 800 11px var(--font);
+  font-style: normal;
+}
+
+.hero__avatars i:first-child {
+  margin-left: 0;
+}
+
+/* ---------- cena 2: travelling ---------- */
+.journey__kick {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin: 0;
+  color: var(--navy);
+  font-size: clamp(20px, 2.4vw, 36px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.journey__track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.journey__word {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  color: var(--blue);
+  font-size: 29vw;
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.journey__route-scene {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+}
+
+.journey__steps {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  width: min(680px, 88vw);
+  height: 3em;
+  transform: translateX(-50%);
+}
+
+.journey__steps p {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+  font-size: clamp(28px, 3.3vw, 48px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.5s var(--ease-out);
+}
+
+.journey__steps[data-step='0'] p:nth-child(1),
+.journey__steps[data-step='1'] p:nth-child(2),
+.journey__steps[data-step='2'] p:nth-child(3) {
+  opacity: 1;
+  transform: none;
+}
+
+.journey__steps[data-step='1'] p:nth-child(1),
+.journey__steps[data-step='2'] p:nth-child(-n + 2) {
+  transform: translateY(-16px);
+}
+
+.journey__km {
+  position: absolute;
+  top: 80.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(30px, 3.4vw, 50px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.journey__route {
+  position: absolute;
+  top: 90%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(960px, 86vw);
+  transform: translateX(-50%);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.journey__route b {
+  position: relative;
+  flex: 1;
+  height: 1px;
+}
+
+.journey__route b::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.35);
+}
+
+.journey__route i {
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 3px;
+  border-radius: 3px;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media (max-width: 760px) {
+  .hero__lede {
+    font-size: 19px;
+  }
+
+  .journey__word {
+    font-size: 38vw;
+  }
+
+  .journey__steps {
+    top: 58%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey__steps p {
+    transform: none !important;
+    transition: opacity 0.2s linear;
+  }
+}
