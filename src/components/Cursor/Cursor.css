@@ -1,0 +1,28 @@
+.cursor-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.cursor-label span {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font: 700 14px var(--font);
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.9);
+  transform-origin: 0 0;
+  transition:
+    opacity 0.18s var(--ease-out),
+    transform 0.18s var(--ease-out);
+}
+
+.cursor-label.is-visible span {
+  opacity: 1;
+  transform: none;
+}
