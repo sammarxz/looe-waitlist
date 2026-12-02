@@ -10,6 +10,9 @@ const WALL = 400
 const MAX_THROW_SPEED = 38
 const SQUASH_SPEED = 5
 const DROP_AT_VISIBILITY = 0.35
+/** No toque, segurar a moeda por este tempo libera o arraste; deslizar antes disso rola a página. */
+const HOLD_TO_DRAG_MS = 180
+const HOLD_SLOP_PX = 10
 
 const BODY_OPTIONS: Matter.IChamferableBodyDefinition = {
   restitution: 0.42,
@@ -40,6 +43,7 @@ const coinDiameter = (width: number, height: number) =>
 /**
  * Moedas com física: caem quando a seção aparece, batem, se acomodam e podem ser arremessadas.
  * Arrastar segue o dedo 1:1; ao soltar, a física continua com a velocidade do gesto.
+ * No toque, a moeda só é pega depois de segurar um instante, para não travar a rolagem.
  * Os elementos `.coin` precisam estar na seção, na mesma ordem de `coins`.
  */
 export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin[]) {
@@ -59,6 +63,7 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
     let dropped = false
     let visible = false
     let drag: Drag | null = null
+    let hold: { timer: number; x: number; y: number } | null = null
     let ceilingTimer = 0
 
     const measure = () => {
@@ -145,11 +150,9 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
       return { x: event.clientX - rect.left, y: event.clientY - rect.top }
     }
 
-    const onPointerDown = (event: PointerEvent) => {
-      const el = event.currentTarget as HTMLElement
+    const startDrag = (el: HTMLElement, event: PointerEvent) => {
       const piece = pieces.find((p) => p.el === el)
       if (!piece) return
-      event.preventDefault()
       el.setPointerCapture(event.pointerId)
       el.classList.add('is-held')
       const point = toLocal(event)
@@ -157,7 +160,32 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
       drag = { piece, offsetX: point.x - x, offsetY: point.y - y, x, y, vx: 0, vy: 0, at: performance.now() }
     }
 
+    const cancelHold = () => {
+      if (hold) clearTimeout(hold.timer)
+      hold = null
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      const el = event.currentTarget as HTMLElement
+      if (event.pointerType === 'mouse') {
+        event.preventDefault()
+        startDrag(el, event)
+        return
+      }
+      // toque: espera um instante parado antes de pegar a moeda
+      cancelHold()
+      hold = {
+        x: event.clientX,
+        y: event.clientY,
+        timer: window.setTimeout(() => {
+          hold = null
+          startDrag(el, event)
+        }, HOLD_TO_DRAG_MS),
+      }
+    }
+
     const onPointerMove = (event: PointerEvent) => {
+      if (hold && Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > HOLD_SLOP_PX) cancelHold()
       if (!drag || drag.piece.el !== event.currentTarget) return
       const point = toLocal(event)
       const now = performance.now()
@@ -171,6 +199,7 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
     }
 
     const onPointerUp = (event: PointerEvent) => {
+      cancelHold()
       if (!drag || drag.piece.el !== event.currentTarget) return
       const { piece, vx, vy } = drag
       Body.setVelocity(piece.body, {
@@ -181,6 +210,11 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
       drag = null
     }
 
+    // com a moeda na mão, o dedo arrasta a moeda e não a página
+    const onTouchMove = (event: TouchEvent) => {
+      if (drag) event.preventDefault()
+    }
+
     const pointerEvents = {
       pointerdown: onPointerDown,
       pointermove: onPointerMove,
@@ -188,8 +222,10 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
       pointercancel: onPointerUp,
     } as const
     for (const el of elements) {
-      for (const [type, handler] of Object.entries(pointerEvents))
+      for (const [type, handler] of Object.entries(pointerEvents)) {
         el.addEventListener(type, handler as EventListener)
+      }
+      el.addEventListener('touchmove', onTouchMove, { passive: false })
     }
 
     const tick = () => {
@@ -234,11 +270,14 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
     return () => {
       gsap.ticker.remove(tick)
       clearTimeout(ceilingTimer)
+      cancelHold()
       visibility.disconnect()
       resize.disconnect()
       for (const el of elements) {
-        for (const [type, handler] of Object.entries(pointerEvents))
+        for (const [type, handler] of Object.entries(pointerEvents)) {
           el.removeEventListener(type, handler as EventListener)
+        }
+        el.removeEventListener('touchmove', onTouchMove)
       }
       Events.off(engine, 'collisionStart', squash)
       Events.off(engine, 'beforeUpdate', followPointer)

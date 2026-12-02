@@ -31,7 +31,9 @@ export function Currencies() {
           <span>Fature lá fora.</span>
           <span className="currencies__subtitle">Receba em dólar, euro, USDT ou real.</span>
         </h2>
-        <p className="currencies__hint">Pode bagunçar: arraste e jogue as moedas.</p>
+        <p className="currencies__hint">
+          Pode bagunçar: <span className="currencies__hint-touch">segure,</span> arraste e jogue as moedas.
+        </p>
       </div>
       {COINS.map(({ id, symbol }) => (
         <div key={id} className={`coin coin--${id}`} data-cursor="Arraste" aria-hidden="true">

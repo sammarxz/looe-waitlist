@@ -49,7 +49,8 @@
   visibility: hidden;
   cursor: grab;
   user-select: none;
-  touch-action: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y; /* deslizar rola a página; segurar pega a moeda */
   will-change: transform;
 }
 
@@ -57,6 +58,10 @@
   --coin-lift: 0 24px 48px -16px rgba(13, 25, 56, 0.35);
   z-index: 2;
   cursor: grabbing;
+}
+
+.coin.is-held span {
+  scale: 1.04;
 }
 
 .coin span {
@@ -69,7 +74,9 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.06em;
-  transition: box-shadow 0.2s var(--ease-out);
+  transition:
+    box-shadow 0.2s var(--ease-out),
+    scale 0.2s var(--ease-out);
 }
 
 .coin--usd span {
@@ -91,4 +98,11 @@
 .coin--usdt span {
   background: var(--mist);
   color: var(--blue);
+}
+
+/* a dica de "segurar" só faz sentido no toque */
+@media (hover: hover) and (pointer: fine) {
+  .currencies__hint-touch {
+    display: none;
+  }
 }
