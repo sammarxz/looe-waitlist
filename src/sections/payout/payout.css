@@ -31,8 +31,10 @@
 .payout__days {
   position: absolute;
   top: 46%;
-  left: 50%;
-  translate: -50% 0;
+  right: 0;
+  left: 0;
+  width: max-content;
+  margin-inline: auto;
   color: var(--slate);
   font-size: clamp(72px, 23vw, 340px);
   font-weight: 800;
@@ -224,7 +226,38 @@
   color: var(--mist);
 }
 
+/* celular: a cena rola normalmente, sem ficar presa (breakpoint igual a MEDIA.compact) */
 @media (max-width: 760px) {
+  .payout .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: auto;
+    padding: clamp(88px, 14vh, 120px) var(--gutter);
+    overflow: visible;
+  }
+
+  .payout__problem,
+  .payout__days,
+  .payout__answer,
+  .payout__timeline {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    transform: none;
+    visibility: visible;
+  }
+
+  .payout__days {
+    width: auto;
+    margin: 40px 0 clamp(88px, 14vh, 120px);
+    font-size: clamp(72px, 23vw, 120px);
+  }
+
+  .payout__answer {
+    margin-bottom: 32px;
+  }
+
   .payout__timeline {
     --time-col: 0px;
     --dot-col: 32px;

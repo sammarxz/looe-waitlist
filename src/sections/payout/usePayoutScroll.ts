@@ -1,6 +1,6 @@
 import type { RefObject } from 'react'
 import { useGSAP } from '@gsap/react'
-import { gsap, pinnedTimeline } from '@/lib/motion'
+import { EASE, gsap, MEDIA, pinnedTimeline, SCRUB } from '@/lib/motion'
 import { HOLD_DAYS } from './payout.data'
 
 const SCENE_LENGTH = 400 // % da altura da tela
@@ -8,8 +8,10 @@ const SCENE_LENGTH = 400 // % da altura da tela
 const TRACK_TAIL = 56
 
 /**
- * Cena 4 no scroll: o contador sobe até 180 dias e é riscado;
- * depois a linha do tempo do repasse se preenche, acendendo cada etapa.
+ * Cena 4: o contador sobe até 180 dias e é riscado; depois a linha do tempo
+ * do repasse se preenche, acendendo cada etapa.
+ * No desktop é uma cena fixada; no celular, a seção rola normalmente
+ * e cada parte anima quando chega na tela.
  */
 export function usePayoutScroll(scope: RefObject<HTMLElement | null>) {
   useGSAP(
@@ -46,31 +48,58 @@ export function usePayoutScroll(scope: RefObject<HTMLElement | null>) {
           step.classList.toggle('is-on', fill.progress > 0 && fill.progress >= marks[i] - 0.001)
         })
       }
+      const countUp = (vars: gsap.TweenVars) =>
+        gsap.fromTo(counter, { days: 0 }, { days: HOLD_DAYS, onUpdate: renderDays, ...vars })
+      const fillTrack = (vars: gsap.TweenVars) =>
+        gsap.fromTo(fill, { progress: 0 }, { progress: 1, onUpdate: lightSteps, ...vars })
 
-      pinnedTimeline(section, stage, {
-        length: SCENE_LENGTH,
-        onRefresh: layoutTrack,
-        onRefreshInit: () => gsap.set(timeline, { clearProps: 'transform' }),
+      const media = gsap.matchMedia()
+
+      media.add(MEDIA.wide, () => {
+        pinnedTimeline(section, stage, {
+          length: SCENE_LENGTH,
+          onRefresh: layoutTrack,
+          onRefreshInit: () => gsap.set(timeline, { clearProps: 'transform' }),
+        })
+          // 1) o contador sobe com o scroll; 2) o risco atravessa; 3) entra a linha do tempo
+          .add(countUp({ duration: 0.24, ease: 'power1.in' }), 0)
+          .fromTo('.payout__strike', { scaleX: 0 }, { scaleX: 1, duration: 0.14 }, 0.27)
+          .to(
+            '.payout__days',
+            { y: () => -stage.clientHeight * 0.4, autoAlpha: 0, duration: 0.12, ease: 'power2.in' },
+            0.44,
+          )
+          .to('.payout__problem', { yPercent: -60, autoAlpha: 0, duration: 0.12, ease: 'power1.in' }, 0.46)
+          .fromTo('.payout__answer', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.51)
+          .fromTo(timeline, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.53)
+          .fromTo('.payout__track i', { scaleY: 0 }, { scaleY: 1, duration: 0.36 }, 0.6)
+          .add(fillTrack({ duration: 0.36 }), 0.6)
+          .to({}, { duration: 0.06 })
       })
-        // 1) o contador sobe com o scroll; 2) o risco atravessa; 3) entra a linha do tempo
-        .fromTo(
-          counter,
-          { days: 0 },
-          { days: HOLD_DAYS, duration: 0.24, ease: 'power1.in', onUpdate: renderDays },
-          0,
-        )
-        .fromTo('.payout__strike', { scaleX: 0 }, { scaleX: 1, duration: 0.14 }, 0.27)
-        .to(
-          '.payout__days',
-          { y: () => -stage.clientHeight * 0.4, autoAlpha: 0, duration: 0.12, ease: 'power2.in' },
-          0.44,
-        )
-        .to('.payout__problem', { yPercent: -60, autoAlpha: 0, duration: 0.12, ease: 'power1.in' }, 0.46)
-        .fromTo('.payout__answer', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.51)
-        .fromTo(timeline, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.53)
-        .fromTo('.payout__track i', { scaleY: 0 }, { scaleY: 1, duration: 0.36 }, 0.6)
-        .fromTo(fill, { progress: 0 }, { progress: 1, duration: 0.36, onUpdate: lightSteps }, 0.6)
-        .to({}, { duration: 0.06 })
+
+      media.add(MEDIA.compact, () => {
+        // o número conta sozinho quando aparece e, no fim, é riscado
+        gsap
+          .timeline({ scrollTrigger: { trigger: '.payout__days', start: 'top 80%', once: true } })
+          .add(countUp({ duration: 1.4, ease: 'power2.out' }))
+          .fromTo('.payout__strike', { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: EASE.out })
+
+        // a linha acompanha o polegar e acende cada etapa ao passar por ela
+        gsap
+          .timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: {
+              trigger: timeline,
+              start: 'top 70%',
+              end: 'bottom 70%',
+              scrub: SCRUB,
+              invalidateOnRefresh: true,
+              onRefresh: layoutTrack,
+            },
+          })
+          .fromTo('.payout__track i', { scaleY: 0 }, { scaleY: 1 }, 0)
+          .add(fillTrack({}), 0)
+      })
     },
     { scope },
   )
