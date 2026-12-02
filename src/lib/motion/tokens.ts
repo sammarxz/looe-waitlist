@@ -10,3 +10,6 @@ export const SCRUB = 0.6
 
 /** Ponto em que uma revelação "uma vez só" dispara. */
 export const REVEAL_START = 'top 70%'
+
+/** No celular, as cenas fixadas pedem só esta fração do scroll do desktop. */
+export const COMPACT_SCENE_SCALE = 0.55

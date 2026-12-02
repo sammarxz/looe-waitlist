@@ -1,5 +1,5 @@
 export { gsap, ScrollTrigger, SplitText } from './gsap'
-export { hasFinePointer, prefersReducedMotion } from './media'
+export { hasFinePointer, isCompact, MEDIA, prefersReducedMotion } from './media'
 export { pinnedTimeline } from './pinnedTimeline'
 export { onEnterOnce, revealUp, revealWords } from './reveal'
 export { scrollToId, startSmoothScroll } from './smoothScroll'
