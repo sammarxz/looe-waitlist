@@ -57,13 +57,20 @@
   transform-origin: left center;
 }
 
-.payout__answer {
+/* Resposta + linha do tempo: centralizados na altura, descontando o botão flutuante embaixo. */
+.payout__solution {
   position: absolute;
-  top: 10%;
-  right: 0;
-  left: 0;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 5vh, 52px);
+  padding: clamp(24px, 5vh, 56px) var(--gutter) clamp(72px, 10vh, 112px);
+}
+
+.payout__answer {
   width: min(640px, 88vw);
-  margin: 0 auto;
   visibility: hidden;
   line-height: 1.08;
   text-align: center;
@@ -73,12 +80,10 @@
 .payout__timeline {
   --time-col: 92px;
   --dot-col: 40px;
-  position: absolute;
-  top: calc(10% + clamp(110px, 15vh, 150px));
-  right: 0;
-  left: 0;
-  width: min(620px, 92vw);
-  margin: 0 auto;
+  position: relative;
+  /* os cards ficam centralizados sob o título; horário e ponto pendem à esquerda */
+  left: calc((var(--time-col) + var(--dot-col)) / -2);
+  width: min(clamp(600px, 44vw, 760px), 92vw);
   visibility: hidden;
 }
 
@@ -235,6 +240,10 @@
     height: auto;
     padding: clamp(88px, 14vh, 120px) var(--gutter);
     overflow: visible;
+  }
+
+  .payout__solution {
+    display: contents;
   }
 
   .payout__problem,

@@ -40,20 +40,23 @@ export function Payout() {
           <i className="payout__strike" />
         </div>
 
-        <h2 className="payout__answer">Na Looe, você vê quando cai antes de vender.</h2>
-        <div className="payout__timeline">
-          <div className="payout__track" aria-hidden="true">
-            <i />
+        {/* resposta e linha do tempo formam um bloco centralizado na tela */}
+        <div className="payout__solution">
+          <h2 className="payout__answer">Na Looe, você vê quando cai antes de vender.</h2>
+          <div className="payout__timeline">
+            <div className="payout__track" aria-hidden="true">
+              <i />
+            </div>
+            <ol className="payout__steps">
+              {PAYOUT_STEPS.map((step) => (
+                <li key={step.title} className="payout-step">
+                  <time>{step.time}</time>
+                  <span className="payout-step__dot" aria-hidden="true" />
+                  <PayoutCard {...step} />
+                </li>
+              ))}
+            </ol>
           </div>
-          <ol className="payout__steps">
-            {PAYOUT_STEPS.map((step) => (
-              <li key={step.title} className="payout-step">
-                <time>{step.time}</time>
-                <span className="payout-step__dot" aria-hidden="true" />
-                <PayoutCard {...step} />
-              </li>
-            ))}
-          </ol>
         </div>
       </div>
     </section>
