@@ -5,45 +5,59 @@ import type { Coin } from './currencies.data'
 
 const { Bodies, Body, Composite, Engine, Events } = Matter
 
+/** Passo fixo da física (60 Hz), independente da taxa de quadros da tela. */
 const STEP_MS = 1000 / 60
+/** Depois de uma pausa (aba em segundo plano), não tenta "recuperar" mais que isso. */
+const MAX_STEPS_PER_FRAME = 4
 const WALL = 400
-const MAX_THROW_SPEED = 38
-const SQUASH_SPEED = 5
 const DROP_AT_VISIBILITY = 0.35
+
+/** Arraste: fração da distância até o dedo percorrida por passo (mola firme, mas com corpo). */
+const DRAG_PULL = 0.45
+const MAX_DRAG_SPEED = 60
+const MAX_THROW_SPEED = 40
+
+/** "João-bobo": torque que devolve a moeda à posição em pé, para o símbolo ficar legível. */
+const RIGHTING = 0.0025
+const ANGULAR_DAMPING = 0.985
+
+/** Empurrão do mouse ao passar rápido por cima (sem clicar). */
+const NUDGE_MIN_SPEED = 3
+const NUDGE_FACTOR = 0.35
+
+const SQUASH_MIN_SPEED = 4
+const SQUASH_FULL_SPEED = 36
+const SQUASH_MAX = 0.12
+
 /** No toque, segurar a moeda por este tempo libera o arraste; deslizar antes disso rola a página. */
 const HOLD_TO_DRAG_MS = 180
 const HOLD_SLOP_PX = 10
 
 const BODY_OPTIONS: Matter.IChamferableBodyDefinition = {
-  restitution: 0.42,
-  friction: 0.06,
-  frictionAir: 0.012,
+  restitution: 0.45,
+  friction: 0.12,
+  frictionStatic: 0.4,
+  frictionAir: 0.01,
   density: 0.0012,
-  inertia: Infinity, // moedas não giram: o símbolo fica sempre legível
 }
 
+type Point = { x: number; y: number }
 type Piece = { el: HTMLElement; face: HTMLElement; body: Matter.Body; radius: number }
-type Drag = {
-  piece: Piece
-  offsetX: number
-  offsetY: number
-  x: number
-  y: number
-  vx: number
-  vy: number
-  at: number
-}
+type Drag = { piece: Piece; offset: Point; target: Point }
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
+const clampSpeed = ({ x, y }: Point, max: number) => ({ x: clamp(x, -max, max), y: clamp(y, -max, max) })
+/** Ângulo no intervalo (-π, π], para o torque escolher o caminho mais curto até ficar em pé. */
+const wrapAngle = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
 
 /** Diâmetro da maior moeda para o tamanho atual da seção. */
 const coinDiameter = (width: number, height: number) =>
-  Math.min(width * (width < 700 ? 0.5 : 0.39), height * 0.62)
+  Math.min(width * (width < 700 ? 0.42 : 0.32), height * 0.52)
 
 /**
- * Moedas com física: caem quando a seção aparece, batem, se acomodam e podem ser arremessadas.
- * Arrastar segue o dedo 1:1; ao soltar, a física continua com a velocidade do gesto.
- * No toque, a moeda só é pega depois de segurar um instante, para não travar a rolagem.
+ * Moedas com física: caem quando a seção aparece, rolam, batem, se acomodam e podem ser arremessadas.
+ * A moeda arrastada é puxada até o dedo por velocidade (e não teletransportada), então empurra
+ * as outras; ao soltar, segue com o embalo do gesto. No toque, só é pega depois de segurar um instante.
  * Os elementos `.coin` precisam estar na seção, na mesma ordem de `coins`.
  */
 export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin[]) {
@@ -52,7 +66,11 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
     if (!section) return
     const elements = [...section.querySelectorAll<HTMLElement>('.coin')]
     const reduceMotion = prefersReducedMotion()
-    const engine = Engine.create({ gravity: { x: 0, y: 1.15 } })
+    const engine = Engine.create({
+      gravity: { x: 0, y: 1.15 },
+      positionIterations: 10, // pilha mais estável, sem moedas "afundando" umas nas outras
+      velocityIterations: 8,
+    })
     const pieces: Piece[] = []
 
     let width = 0
@@ -65,6 +83,8 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
     let drag: Drag | null = null
     let hold: { timer: number; x: number; y: number } | null = null
     let ceilingTimer = 0
+    let lagMs = 0
+    let lastMouse: (Point & { at: number }) | null = null
 
     const measure = () => {
       width = section.clientWidth
@@ -107,6 +127,7 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
         const x = clamp(width * (0.2 + 0.6 * ((i * 0.37 + 0.1) % 1)), radius, width - radius)
         const y = reduceMotion ? height - radius : -radius - i * Math.max(160, diameter * 0.4)
         const body = Bodies.circle(x, y, radius, BODY_OPTIONS)
+        if (!reduceMotion) Body.setAngularVelocity(body, (i % 2 ? 1 : -1) * 0.04)
         const piece = { el, face: el.firstElementChild as HTMLElement, body, radius }
         Composite.add(engine.world, body)
         pieces.push(piece)
@@ -116,36 +137,50 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
       ceilingTimer = window.setTimeout(closeCeilingWhenInside, 2200)
     }
 
-    // Toque de vida: a moeda achata um pouco quando bate forte.
+    // Toque de vida: a moeda achata ao bater, mais quanto mais forte o impacto.
     const squash = (event: Matter.IEventCollision<Matter.Engine>) => {
       if (reduceMotion) return
       for (const pair of event.pairs) {
         for (const body of [pair.bodyA, pair.bodyB]) {
           const piece = pieces.find((p) => p.body === body)
-          if (!piece || body.speed <= SQUASH_SPEED) continue
+          if (!piece || body.speed <= SQUASH_MIN_SPEED) continue
+          const amount = SQUASH_MAX * Math.min(1, body.speed / SQUASH_FULL_SPEED)
           gsap.fromTo(
             piece.face,
-            { scaleX: 1.07, scaleY: 0.93 },
+            { scaleX: 1 + amount, scaleY: 1 - amount },
             { scaleX: 1, scaleY: 1, duration: 0.55, ease: EASE.playful, overwrite: true },
           )
         }
       }
     }
 
-    const followPointer = () => {
+    // A cada passo: puxa a moeda arrastada e endireita as soltas.
+    const steer = () => {
+      for (const { body } of pieces) {
+        if (drag?.piece.body === body) continue
+        Body.setAngularVelocity(
+          body,
+          body.angularVelocity * ANGULAR_DAMPING - wrapAngle(body.angle) * RIGHTING,
+        )
+      }
       if (!drag) return
-      const { piece, x, y, vx, vy } = drag
-      Body.setPosition(piece.body, {
-        x: clamp(x, piece.radius, width - piece.radius),
-        y: clamp(y, piece.radius, height - piece.radius),
-      })
-      Body.setVelocity(piece.body, { x: vx, y: vy })
+      const { body, radius } = drag.piece
+      const target = {
+        x: clamp(drag.target.x, radius, width - radius),
+        y: clamp(drag.target.y, radius, height - radius),
+      }
+      const pull = {
+        x: (target.x - body.position.x) * DRAG_PULL,
+        y: (target.y - body.position.y) * DRAG_PULL,
+      }
+      Body.setVelocity(body, clampSpeed(pull, MAX_DRAG_SPEED))
+      Body.setAngularVelocity(body, body.angularVelocity * 0.8 - wrapAngle(body.angle) * 0.05)
     }
 
     Events.on(engine, 'collisionStart', squash)
-    Events.on(engine, 'beforeUpdate', followPointer)
+    Events.on(engine, 'beforeUpdate', steer)
 
-    const toLocal = (event: PointerEvent) => {
+    const toLocal = (event: PointerEvent): Point => {
       const rect = section.getBoundingClientRect()
       return { x: event.clientX - rect.left, y: event.clientY - rect.top }
     }
@@ -157,7 +192,16 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
       el.classList.add('is-held')
       const point = toLocal(event)
       const { x, y } = piece.body.position
-      drag = { piece, offsetX: point.x - x, offsetY: point.y - y, x, y, vx: 0, vy: 0, at: performance.now() }
+      drag = { piece, offset: { x: point.x - x, y: point.y - y }, target: { x, y } }
+    }
+
+    const endDrag = () => {
+      if (!drag) return
+      const { body, el } = drag.piece
+      // o embalo do arraste vira o arremesso
+      Body.setVelocity(body, clampSpeed(body.velocity, MAX_THROW_SPEED))
+      el.classList.remove('is-held')
+      drag = null
     }
 
     const cancelHold = () => {
@@ -188,26 +232,38 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
       if (hold && Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > HOLD_SLOP_PX) cancelHold()
       if (!drag || drag.piece.el !== event.currentTarget) return
       const point = toLocal(event)
-      const now = performance.now()
-      const elapsed = Math.max(8, now - drag.at)
-      const x = point.x - drag.offsetX
-      const y = point.y - drag.offsetY
-      // velocidade em px por passo da física, suavizada para o arremesso não “pular”
-      drag.vx = drag.vx * 0.4 + ((x - drag.x) / elapsed) * STEP_MS * 0.6
-      drag.vy = drag.vy * 0.4 + ((y - drag.y) / elapsed) * STEP_MS * 0.6
-      Object.assign(drag, { x, y, at: now })
+      drag.target = { x: point.x - drag.offset.x, y: point.y - drag.offset.y }
     }
 
-    const onPointerUp = (event: PointerEvent) => {
+    const onPointerUp = () => {
       cancelHold()
-      if (!drag || drag.piece.el !== event.currentTarget) return
-      const { piece, vx, vy } = drag
-      Body.setVelocity(piece.body, {
-        x: clamp(vx, -MAX_THROW_SPEED, MAX_THROW_SPEED),
-        y: clamp(vy, -MAX_THROW_SPEED, MAX_THROW_SPEED),
-      })
-      piece.el.classList.remove('is-held')
-      drag = null
+      endDrag()
+    }
+
+    // Mouse passando rápido por cima de uma moeda dá um empurrãozinho nela.
+    const onSectionMouseMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || reduceMotion) return
+      const point = toLocal(event)
+      const now = performance.now()
+      const previous = lastMouse
+      lastMouse = { ...point, at: now }
+      if (drag || !previous) return
+      const steps = Math.max(0.5, (now - previous.at) / STEP_MS)
+      const velocity = { x: (point.x - previous.x) / steps, y: (point.y - previous.y) / steps }
+      if (Math.hypot(velocity.x, velocity.y) < NUDGE_MIN_SPEED) return
+      for (const { body, radius } of pieces) {
+        if (Math.hypot(point.x - body.position.x, point.y - body.position.y) > radius) continue
+        Body.setVelocity(
+          body,
+          clampSpeed(
+            {
+              x: body.velocity.x + velocity.x * NUDGE_FACTOR,
+              y: body.velocity.y + velocity.y * NUDGE_FACTOR,
+            },
+            MAX_THROW_SPEED,
+          ),
+        )
+      }
     }
 
     // com a moeda na mão, o dedo arrasta a moeda e não a página
@@ -227,18 +283,27 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
       }
       el.addEventListener('touchmove', onTouchMove, { passive: false })
     }
+    section.addEventListener('pointermove', onSectionMouseMove)
 
-    const tick = () => {
-      if (!visible || !dropped) return
-      Engine.update(engine, STEP_MS)
+    const render = () => {
       for (const { el, body, radius } of pieces) {
         const { x, y } = body.position
         // rede de segurança: arremessos muito fortes podem atravessar a parede num passo
         if (x < radius || x > width - radius || y > height - radius + 1) {
           Body.setPosition(body, { x: clamp(x, radius, width - radius), y: Math.min(y, height - radius) })
         }
-        el.style.transform = `translate3d(${body.position.x - radius}px, ${body.position.y - radius}px, 0)`
+        el.style.transform = `translate3d(${body.position.x - radius}px, ${body.position.y - radius}px, 0) rotate(${body.angle}rad)`
       }
+    }
+
+    const tick = (_time: number, deltaMs: number) => {
+      if (!visible || !dropped) return
+      lagMs = Math.min(lagMs + deltaMs, STEP_MS * MAX_STEPS_PER_FRAME)
+      while (lagMs >= STEP_MS) {
+        Engine.update(engine, STEP_MS)
+        lagMs -= STEP_MS
+      }
+      render()
     }
     gsap.ticker.add(tick)
 
@@ -273,6 +338,7 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
       cancelHold()
       visibility.disconnect()
       resize.disconnect()
+      section.removeEventListener('pointermove', onSectionMouseMove)
       for (const el of elements) {
         for (const [type, handler] of Object.entries(pointerEvents)) {
           el.removeEventListener(type, handler as EventListener)
@@ -280,7 +346,7 @@ export function useCoinPhysics(scope: RefObject<HTMLElement | null>, coins: Coin
         el.removeEventListener('touchmove', onTouchMove)
       }
       Events.off(engine, 'collisionStart', squash)
-      Events.off(engine, 'beforeUpdate', followPointer)
+      Events.off(engine, 'beforeUpdate', steer)
       Engine.clear(engine)
     }
   }, [scope, coins])
