@@ -22,7 +22,7 @@ html.lenis body {
 body {
   margin: 0;
   overflow-x: clip;
-  background: var(--ink);
+  background: var(--paper);
   color: var(--navy);
   font: 500 17px/1.55 var(--font);
   -webkit-font-smoothing: antialiased;
@@ -69,24 +69,10 @@ svg {
   white-space: nowrap;
 }
 
-/* Cada seção é um card: margem até a borda da tela e cantos arredondados. */
-.panel {
-  margin: var(--frame) var(--frame) 0;
-  overflow: hidden;
-  border-radius: var(--radius-section);
-}
-
-/* Na cena fixada, o palco fica position: fixed e escapa do recorte do card: ele mesmo arredonda. */
-.panel .stage {
-  border-radius: inherit;
-}
-
 /* As seções da pilha passam por cima do convite, que fica preso no fundo (sticky reveal). */
 .page-stack {
   position: relative;
   z-index: 1;
-  padding-bottom: var(--frame);
-  background: var(--ink); /* sem isso, o convite apareceria entre os cards */
 }
 
 /* palco de cena fixada no scroll */

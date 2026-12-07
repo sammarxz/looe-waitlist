@@ -18,7 +18,7 @@ export function Intro({ revealed }: { revealed: boolean }) {
   useJourneyScroll(root, distanceKm(origin, destination))
 
   return (
-    <section id={SECTION_ID.intro} ref={root} className="intro panel">
+    <section id={SECTION_ID.intro} ref={root} className="intro">
       <div className="stage">
         <Hero />
         <Journey origin={origin} destination={destination} />

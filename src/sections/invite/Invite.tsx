@@ -63,7 +63,7 @@ export function Invite() {
   }
 
   return (
-    <section id={SECTION_ID.invite} ref={root} className="invite panel">
+    <section id={SECTION_ID.invite} ref={root} className="invite">
       <h2 className="invite__title">
         <span className="invite__word">Fica de</span> <Eyes />
         <span className="invite__word">lho.</span>

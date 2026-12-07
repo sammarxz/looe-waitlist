@@ -1,7 +1,7 @@
 import { useLayoutEffect, type RefObject } from 'react'
 
 const STICKY_CLASS = 'invite--reveal'
-/** Folga para arredondamentos de subpixel (margens em vw). */
+/** Folga para arredondamentos de subpixel. */
 const TOLERANCE_PX = 2
 
 /**
@@ -13,8 +13,7 @@ export function useStickyReveal(scope: RefObject<HTMLElement | null>) {
     const el = scope.current
     if (!el) return
     const update = () => {
-      const frame = parseFloat(getComputedStyle(el).marginTop) || 0
-      el.classList.toggle(STICKY_CLASS, el.offsetHeight + frame * 2 <= window.innerHeight + TOLERANCE_PX)
+      el.classList.toggle(STICKY_CLASS, el.offsetHeight <= window.innerHeight + TOLERANCE_PX)
     }
     const resize = new ResizeObserver(update)
     resize.observe(el)

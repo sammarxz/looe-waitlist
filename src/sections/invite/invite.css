@@ -1,11 +1,10 @@
 .invite {
   position: relative;
-  margin-bottom: var(--frame);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: calc(100vh - var(--frame) * 2);
-  min-height: calc(100svh - var(--frame) * 2);
+  min-height: 100vh;
+  min-height: 100svh;
   padding: clamp(44px, 8.5vh, 140px) var(--gutter) 24px;
   background: var(--blue);
   color: #fff;
@@ -14,7 +13,7 @@
 /* sticky reveal: preso no fundo, atrás da pilha, até a pilha subir e mostrá-lo */
 .invite--reveal {
   position: sticky;
-  bottom: var(--frame);
+  bottom: 0;
   z-index: 0;
 }
 
