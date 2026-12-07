@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
-import { revealUp, revealWords } from '@/lib/motion'
+import { revealWords } from '@/lib/motion'
 import { SECTION_ID } from '@/lib/sections'
 import { COINS } from './currencies.data'
 import { useCoinPhysics } from './useCoinPhysics'
@@ -14,7 +14,6 @@ export function Currencies() {
   useGSAP(
     () => {
       revealWords('.currencies__title span', root.current)
-      revealUp('.currencies__hint', root.current, { y: 0, duration: 0.8, delay: 0.5 })
     },
     { scope: root },
   )
@@ -29,11 +28,9 @@ export function Currencies() {
       <div className="currencies__copy">
         <h2 className="currencies__title">
           <span>Fature lá fora.</span>
-          <span className="currencies__subtitle">Receba em dólar, euro, USDT ou real.</span>
+          <span className="currencies__subtitle">Receba em dólar, euro,</span>
+          <span className="currencies__subtitle">USDT ou real.</span>
         </h2>
-        <p className="currencies__hint">
-          Pode bagunçar: <span className="currencies__hint-touch">segure,</span> arraste e jogue as moedas.
-        </p>
       </div>
       {COINS.map(({ id, symbol }) => (
         <div key={id} className={`coin coin--${id}`} data-cursor="Arraste" aria-hidden="true">

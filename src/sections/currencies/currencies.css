@@ -28,16 +28,18 @@
 
 .currencies__title span {
   display: block;
+  white-space: nowrap; /* uma frase por linha, sempre em 3 linhas */
 }
 
 .currencies__subtitle {
   color: var(--slate);
 }
 
-.currencies__hint {
-  margin: 18px 0 0;
-  color: var(--slate-2);
-  font-size: 15px;
+/* a linha mais longa ("Receba em dólar, euro,") mede ~10em: cabe na largura do celular */
+@media (max-width: 760px) {
+  .currencies__title {
+    font-size: min(8.6vw, 56px);
+  }
 }
 
 /* ---------- moedas ---------- */
@@ -98,11 +100,4 @@
 .coin--usdt span {
   background: var(--mist);
   color: var(--blue);
-}
-
-/* a dica de "segurar" só faz sentido no toque */
-@media (hover: hover) and (pointer: fine) {
-  .currencies__hint-touch {
-    display: none;
-  }
 }
