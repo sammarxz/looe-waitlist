@@ -78,18 +78,17 @@
 
 /* ---------- linha do tempo ---------- */
 .payout__timeline {
-  --time-col: 92px;
   --dot-col: 40px;
   position: relative;
-  /* os cards ficam centralizados sob o título; horário e ponto pendem à esquerda */
-  left: calc((var(--time-col) + var(--dot-col)) / -2);
+  /* centra os cards sob o título; só o ponto da linha fica para fora */
+  left: calc(var(--dot-col) / -2);
   width: min(clamp(600px, 44vw, 760px), 92vw);
   visibility: hidden;
 }
 
 .payout__track {
   position: absolute;
-  left: calc(var(--time-col) + var(--dot-col) / 2 - 1px);
+  left: calc(var(--dot-col) / 2 - 1px);
   width: 2px;
   background: rgba(255, 255, 255, 0.12);
 }
@@ -111,25 +110,13 @@
 
 .payout-step {
   display: grid;
-  grid-template-columns: var(--time-col) var(--dot-col) minmax(0, 1fr);
+  grid-template-columns: var(--dot-col) minmax(0, 1fr);
   align-items: start;
   padding-bottom: clamp(12px, 2.4vh, 24px);
 }
 
-.payout-step time {
-  grid-column: 1;
-  padding-top: 22px;
-  color: var(--blue-200);
-  font-size: 15px;
-  font-weight: 600;
-  text-align: right;
-  white-space: nowrap;
-  opacity: 0.35;
-  transition: opacity 0.4s var(--ease-out);
-}
-
 .payout-step__dot {
-  grid-column: 2;
+  grid-column: 1;
   position: relative;
   z-index: 1;
   justify-self: center;
@@ -144,7 +131,7 @@
 }
 
 .payout-step__card {
-  grid-column: 3;
+  grid-column: 2;
   padding: 18px 22px 20px;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.06);
@@ -154,10 +141,6 @@
   transition:
     opacity 0.5s var(--ease-out),
     transform 0.5s var(--ease-out);
-}
-
-.payout-step.is-on time {
-  opacity: 1;
 }
 
 .payout-step.is-on .payout-step__dot {
@@ -176,6 +159,20 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 10px;
+}
+
+.payout-step__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.payout-step__meta time {
+  color: var(--slate-2);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .payout-step__status {
@@ -227,6 +224,7 @@
   color: var(--blue);
 }
 
+.payout-step:last-child .payout-step__meta time,
 .payout-step:last-child .payout-step__card p {
   color: var(--mist);
 }
@@ -268,12 +266,7 @@
   }
 
   .payout__timeline {
-    --time-col: 0px;
     --dot-col: 32px;
-  }
-
-  .payout-step time {
-    display: none;
   }
 }
 

@@ -5,11 +5,14 @@ import { PAYOUT_AMOUNT, PAYOUT_STEPS, type PayoutStep } from './payout.data'
 import { usePayoutScroll } from './usePayoutScroll'
 import './payout.css'
 
-function PayoutCard({ status, title, description, showOrigin }: PayoutStep) {
+function PayoutCard({ time, status, title, description, showOrigin }: PayoutStep) {
   return (
     <div className="payout-step__card">
       <div className="payout-step__head">
-        <span className="payout-step__status">{status}</span>
+        <span className="payout-step__meta">
+          <span className="payout-step__status">{status}</span>
+          <time>{time}</time>
+        </span>
         <span className="payout-step__amount">
           {showOrigin && <Flags codes={['pt']} ring="transparent" />}
           {PAYOUT_AMOUNT}
@@ -50,7 +53,6 @@ export function Payout() {
             <ol className="payout__steps">
               {PAYOUT_STEPS.map((step) => (
                 <li key={step.title} className="payout-step">
-                  <time>{step.time}</time>
                   <span className="payout-step__dot" aria-hidden="true" />
                   <PayoutCard {...step} />
                 </li>
