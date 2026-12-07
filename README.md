@@ -43,7 +43,7 @@ src/
   styles/                  tokens da marca, reset e utilitários
   lib/
     motion/                GSAP, curvas, Lenis, reveals e timeline fixada (pinnedTimeline)
-    geo/                   cidade de quem acessa e distância até Lisboa
+    geo/                   cidade de quem acessa, destino e distância
     email.ts               validação e memória do e-mail na sessão
     format.ts, assets.ts, sections.ts
   hooks/usePlace.ts        cidade com palpite imediato, refinada pelo IP
@@ -67,20 +67,22 @@ Convenções:
 ## As cenas
 
 1. **Abertura.** A cortina azul sobe (só na primeira visita da sessão) e o título entra palavra por palavra.
-2. **Distância.** A cena fica fixa, o fundo vira azul e o scroll percorre "looonge" do "l" ao "nge". Enquanto isso, a rota se desenha: "De [cidade]…", "…até o seu próximo cliente em Lisboa." e, com o contador de km completo, "Pra Looe, é logo ali."
+2. **Distância.** A cena fica fixa, o fundo vira azul e o scroll percorre "looonge" do "l" ao "nge". Enquanto isso, a rota se desenha: "De [cidade]…", "…até o seu próximo cliente em [destino]." e, com o contador de km completo, "Pra Looe, é logo ali."
 3. **Moedas.** US$, €, R$ e ₮ caem quando a cena aparece, batem e se acomodam. Arrastar segue o dedo 1:1; ao soltar, a moeda continua com a velocidade do gesto.
 4. **Sem trava.** Um contador sobe de 0 a 180 dias e é riscado. Depois a linha desce pela timeline e acende cada etapa do repasse.
 5. **Quase tudo.** Três recursos e uma raspadinha. Com cerca de 42% raspado, a película some e o Loo comemora. Cada visita sorteia um de três segredos.
 6. **Convite.** Os "oo" viram olhos que seguem o mouse e, parados, olham o campo de e-mail.
 
-## Cidade (cena 2)
+## Cidade e destino (cena 2)
 
-Ordem de tentativa:
+Cidade de origem, em ordem de tentativa:
 
-1. `?cidade=caruaru` ou `#caruaru`, para apresentações.
+1. `?cidade=caruaru` ou `#caruaru`, para apresentações (inclui `lisboa` e `porto`, para testar o caso abaixo).
 2. `/api/geo`, pelo IP (na Vercel).
 3. Fuso horário do navegador.
 4. Sem pista nenhuma: "Daqui do Brasil…", com a distância a partir de Brasília.
+
+O destino é Lisboa, desde que a rota tenha pelo menos 3.000 km. Quem acessa de Portugal, da Espanha ou de outro lugar perto (inclusive por VPN) vê a rota até Miami. A regra fica em `src/lib/geo/destination.ts`.
 
 ## Observação
 

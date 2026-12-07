@@ -17,7 +17,7 @@ const stepFor = (progress: number) => STEP_AT.findLastIndex((at) => progress >= 
 
 /**
  * Scroll da intro: o hero sai, o palco fica azul, a palavra sobe
- * e é percorrida enquanto a rota até Lisboa se desenha.
+ * e é percorrida enquanto a rota até o destino se desenha.
  */
 export function useJourneyScroll(scope: RefObject<HTMLElement | null>, distanceKm: number) {
   // a cidade pode chegar depois (IP); o contador lê sempre o valor mais recente

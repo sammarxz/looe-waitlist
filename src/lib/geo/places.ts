@@ -2,6 +2,7 @@ export type Coordinates = { lat: number; lon: number }
 export type Place = Coordinates & { name: string | null }
 
 export const LISBON: Place = { name: 'Lisboa', lat: 38.722, lon: -9.139 }
+export const MIAMI: Place = { name: 'Miami', lat: 25.762, lon: -80.192 }
 
 /** Sem cidade conhecida: a rota sai do centro do Brasil. */
 export const FALLBACK_PLACE: Place = { name: null, lat: -15.794, lon: -47.883 }
@@ -23,6 +24,9 @@ export const CITIES: Record<string, Place> = {
   natal: { name: 'Natal', lat: -5.795, lon: -35.209 },
   goiania: { name: 'Goiânia', lat: -16.686, lon: -49.265 },
   cuiaba: { name: 'Cuiabá', lat: -15.601, lon: -56.097 },
+  // fora do Brasil, para testar a troca de destino
+  lisboa: LISBON,
+  porto: { name: 'Porto', lat: 41.158, lon: -8.629 },
 }
 
 /** Fuso horário do navegador → cidade mais provável. */
