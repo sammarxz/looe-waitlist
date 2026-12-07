@@ -61,19 +61,21 @@ export function usePayoutScroll(scope: RefObject<HTMLElement | null>) {
           onRefresh: layoutTrack,
           onRefreshInit: () => gsap.set(timeline, { clearProps: 'transform' }),
         })
-          // 1) o contador sobe com o scroll; 2) o risco atravessa; 3) entra a linha do tempo
+          // 1) o contador sobe com o scroll; 2) o risco atravessa;
+          // 3) a pergunta sai por completo e só então entra a resposta (sem cruzar: com scroll
+          //    rápido e scrub, um crossfade deixava os dois títulos visíveis no mesmo lugar)
           .add(countUp({ duration: 0.24, ease: 'power1.in' }), 0)
           .fromTo('.payout__strike', { scaleX: 0 }, { scaleX: 1, duration: 0.14 }, 0.27)
           .to(
             '.payout__days',
-            { y: () => -stage.clientHeight * 0.4, autoAlpha: 0, duration: 0.12, ease: 'power2.in' },
-            0.44,
+            { y: () => -stage.clientHeight * 0.4, autoAlpha: 0, duration: 0.08, ease: 'power2.in' },
+            0.43,
           )
-          .to('.payout__problem', { yPercent: -60, autoAlpha: 0, duration: 0.12, ease: 'power1.in' }, 0.46)
-          .fromTo('.payout__answer', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.51)
-          .fromTo(timeline, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.53)
-          .fromTo('.payout__track i', { scaleY: 0 }, { scaleY: 1, duration: 0.36 }, 0.6)
-          .add(fillTrack({ duration: 0.36 }), 0.6)
+          .to('.payout__problem', { yPercent: -60, autoAlpha: 0, duration: 0.08, ease: 'power1.in' }, 0.44)
+          .fromTo('.payout__answer', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.08 }, 0.54)
+          .fromTo(timeline, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.08 }, 0.56)
+          .fromTo('.payout__track i', { scaleY: 0 }, { scaleY: 1, duration: 0.34 }, 0.62)
+          .add(fillTrack({ duration: 0.34 }), 0.62)
           .to({}, { duration: 0.06 })
       })
 
