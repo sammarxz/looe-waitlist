@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px 32px;
-  margin-top: clamp(72px, 14vh, 140px);
+  margin-top: clamp(40px, 7vh, 96px);
   padding-top: 24px;
   border-top: 1px solid rgba(255, 255, 255, 0.18);
 }

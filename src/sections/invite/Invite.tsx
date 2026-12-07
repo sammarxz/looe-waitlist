@@ -4,15 +4,20 @@ import { EmailForm } from '@/components/EmailForm/EmailForm'
 import { Footer } from '@/components/Footer/Footer'
 import { recallEmail } from '@/lib/email'
 import { EASE, gsap, onEnterOnce, revealUp, SplitText } from '@/lib/motion'
-import { SECTION_ID } from '@/lib/sections'
+import { SECTION_ID, STACK_ID } from '@/lib/sections'
 import { Eyes } from './Eyes'
 import { REVENUE_FIELD, RevenueBands } from './RevenueBands'
 import { useEyes } from './useEyes'
+import { useStickyReveal } from './useStickyReveal'
 import './invite.css'
 
 type Signup = { email: string; band?: string }
 
-const REVEAL_START = 'top 65%'
+/**
+ * O convite fica preso atrás da pilha de seções; a medida dele mesmo não serve de gatilho.
+ * As entradas disparam quando a pilha já subiu ~40% da tela.
+ */
+const REVEAL_START = 'bottom 60%'
 
 /** Cena 6: "Fica de oolho." Os olhos seguem o cursor e olham o campo quando ele para. */
 export function Invite() {
@@ -20,10 +25,11 @@ export function Invite() {
   const input = useRef<HTMLInputElement>(null)
   const [signup, setSignup] = useState<Signup | null>(null)
   const { celebrate } = useEyes(root, input)
+  useStickyReveal(root)
 
   useGSAP(
     () => {
-      const trigger = root.current
+      const trigger = document.getElementById(STACK_ID)
       const title = SplitText.create('.invite__word', { type: 'chars' })
       gsap.from(title.chars, {
         yPercent: 60,
@@ -57,7 +63,7 @@ export function Invite() {
   }
 
   return (
-    <section id={SECTION_ID.invite} ref={root} className="invite">
+    <section id={SECTION_ID.invite} ref={root} className="invite panel">
       <h2 className="invite__title">
         <span className="invite__word">Fica de</span> <Eyes />
         <span className="invite__word">lho.</span>

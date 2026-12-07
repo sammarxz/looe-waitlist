@@ -3,6 +3,7 @@ import { Cursor } from '@/components/Cursor/Cursor'
 import { Preloader } from '@/components/Preloader/Preloader'
 import { StickyCta } from '@/components/StickyCta/StickyCta'
 import { ScrollTrigger, startSmoothScroll } from '@/lib/motion'
+import { STACK_ID } from '@/lib/sections'
 import { Currencies } from '@/sections/currencies/Currencies'
 import { Intro } from '@/sections/intro/Intro'
 import { Invite } from '@/sections/invite/Invite'
@@ -23,10 +24,12 @@ export function App() {
     <>
       <Preloader onReveal={reveal} />
       <main>
-        <Intro revealed={revealed} />
-        <Currencies />
-        <Payout />
-        <Secrets />
+        <div id={STACK_ID} className="page-stack">
+          <Intro revealed={revealed} />
+          <Currencies />
+          <Payout />
+          <Secrets />
+        </div>
         <Invite />
       </main>
       <StickyCta />

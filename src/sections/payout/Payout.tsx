@@ -30,7 +30,7 @@ export function Payout() {
   usePayoutScroll(root)
 
   return (
-    <section id={SECTION_ID.payout} ref={root} className="payout">
+    <section id={SECTION_ID.payout} ref={root} className="payout panel">
       <div className="stage">
         <div className="payout__problem">
           <h2>Seu dinheiro não deveria ficar preso.</h2>

@@ -6,6 +6,7 @@
   --blue-200: #c7d3ff;
   --navy: #0d1938;
   --navy-hover: #16234a;
+  --ink: #070d21; /* moldura atrás dos cards */
   --slate: #4f5883;
   --slate-2: #8d96be;
   --mist: #dfe8fd;
@@ -19,6 +20,8 @@
   --gutter: clamp(16px, 3.4vw, 48px);
   --radius-card: 24px;
   --radius-panel: 28px;
+  --radius-section: clamp(24px, 2.8vw, 44px);
+  --frame: clamp(8px, 0.9vw, 14px); /* margem dos cards até a borda da tela */
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);

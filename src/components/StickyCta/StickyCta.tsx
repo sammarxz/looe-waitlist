@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ScrollTrigger, scrollToId } from '@/lib/motion'
-import { SECTION_ID } from '@/lib/sections'
+import { SECTION_ID, STACK_ID } from '@/lib/sections'
 import './StickyCta.css'
 
 /** Altura do centro do botão a partir da base da tela (bottom 22px + metade de 48px). */
@@ -19,8 +19,9 @@ export function StickyCta() {
       ScrollTrigger.create({
         trigger: `#${SECTION_ID.currencies}`,
         start: 'top 80%',
-        endTrigger: `#${SECTION_ID.invite}`,
-        end: 'top 85%',
+        // o convite fica preso atrás da pilha: o botão some quando a pilha começa a subir
+        endTrigger: `#${STACK_ID}`,
+        end: 'bottom 85%',
         onToggle: (self) => setVisible(self.isActive),
       }),
       ...DARK_SECTIONS.map((id) =>

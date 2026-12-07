@@ -50,7 +50,7 @@ export function Secrets() {
   )
 
   return (
-    <section id={SECTION_ID.secrets} ref={root} className="secrets">
+    <section id={SECTION_ID.secrets} ref={root} className="secrets panel">
       <h2 className="secrets__title">
         <span>Tudo à vista.</span>
         <span className="secrets__soft">Quase tudo.</span>

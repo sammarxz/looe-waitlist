@@ -1,18 +1,26 @@
 .invite {
   position: relative;
+  margin-bottom: var(--frame);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: clamp(110px, 15vh, 160px) var(--gutter) 32px;
+  min-height: calc(100vh - var(--frame) * 2);
+  min-height: calc(100svh - var(--frame) * 2);
+  padding: clamp(44px, 8.5vh, 140px) var(--gutter) 24px;
   background: var(--blue);
   color: #fff;
 }
 
+/* sticky reveal: preso no fundo, atrás da pilha, até a pilha subir e mostrá-lo */
+.invite--reveal {
+  position: sticky;
+  bottom: var(--frame);
+  z-index: 0;
+}
+
 .invite__title {
   margin: 0 auto;
-  font-size: clamp(44px, 12.5vw, 180px);
+  font-size: clamp(44px, min(12.5vw, 19vh), 180px); /* escala pela altura também: o convite cabe na tela */
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.06em;
@@ -26,7 +34,7 @@
 
 .invite__lede {
   max-width: 34ch;
-  margin: 28px auto 40px;
+  margin: clamp(16px, 2.6vh, 28px) auto clamp(24px, 4vh, 40px);
   color: var(--blue-200);
   font-size: clamp(19px, 1.7vw, 24px);
   line-height: 1.35;
@@ -93,8 +101,8 @@
 /* ---------- faixa de faturamento (opcional, um degrau abaixo do e-mail) ---------- */
 .revenue {
   position: relative;
-  margin: 40px 0 0;
-  padding: 32px 0 0;
+  margin: clamp(24px, 3.6vh, 40px) 0 0;
+  padding: clamp(20px, 3vh, 32px) 0 0;
   border: 0;
   text-align: center;
 }

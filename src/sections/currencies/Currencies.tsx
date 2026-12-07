@@ -22,7 +22,7 @@ export function Currencies() {
     <section
       id={SECTION_ID.currencies}
       ref={root}
-      className="currencies"
+      className="currencies panel"
       aria-label="Moedas em que você pode receber"
     >
       <div className="currencies__copy">

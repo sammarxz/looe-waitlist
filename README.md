@@ -60,6 +60,7 @@ api/geo.ts                 Vercel Edge: cidade pelo IP (cabeçalhos x-vercel-ip-
 Convenções:
 
 - Cada cena separa **marcação** (`*.tsx`), **conteúdo** (`*.data.ts`) e **comportamento** (`use*.ts`).
+- Cada seção é um card (`.panel`): margem até a borda da tela e cantos arredondados, sobre a moldura `--ink`.
 - Classes em BEM (`bloco__elemento--modificador`); estados com `is-*`.
 - Animação só em `transform` e `opacity`. Quem pede menos movimento (`prefers-reduced-motion`) vê o conteúdo sem coreografia.
 - Efeitos de hover só com mouse de verdade (`hover: hover` e `pointer: fine`).
@@ -68,10 +69,10 @@ Convenções:
 
 1. **Abertura.** A cortina azul sobe (só na primeira visita da sessão) e o título entra palavra por palavra.
 2. **Distância.** A cena fica fixa, o fundo vira azul e o scroll percorre "looonge" do "l" ao "nge". Enquanto isso, a rota se desenha: "De [cidade]…", "…até o seu próximo cliente em [destino]." e, com o contador de km completo, "Pra Looe, é logo ali."
-3. **Moedas.** US$, €, R$ e ₮ caem quando a cena aparece, batem e se acomodam. Arrastar segue o dedo 1:1; ao soltar, a moeda continua com a velocidade do gesto.
+3. **Moedas.** US$, €, R$ e ₮ caem quando a cena aparece, rolam, batem e voltam a ficar de pé, como um joão-bobo. A moeda arrastada é puxada até o dedo (empurra as outras) e, ao soltar, segue com o embalo. Passar o mouse rápido dá um empurrão. No celular, deslizar rola a página e segurar pega a moeda. A física roda em passo fixo, na mesma velocidade em telas de 60 ou 120 Hz.
 4. **Sem trava.** Um contador sobe de 0 a 180 dias e é riscado. Depois a linha desce pela timeline e acende cada etapa do repasse.
 5. **Quase tudo.** Três recursos e uma raspadinha. Com cerca de 42% raspado, a película some e o Loo comemora. Cada visita sorteia um de três segredos.
-6. **Convite.** Os "oo" viram olhos que seguem o mouse e, parados, olham o campo de e-mail.
+6. **Convite.** Fica preso no fundo, atrás das outras seções (sticky reveal), e aparece quando elas sobem. Os "oo" viram olhos que seguem o mouse e, parados, olham o campo de e-mail. Se o convite não couber na altura da tela, ele rola normalmente.
 
 ## Cidade e destino (cena 2)
 

@@ -6,3 +6,6 @@ export const SECTION_ID = {
   secrets: 'quase-tudo',
   invite: 'convite',
 } as const
+
+/** Pilha de seções que sobe por cima do convite (ver .page-stack). */
+export const STACK_ID = 'conteudo'

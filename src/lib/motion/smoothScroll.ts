@@ -16,6 +16,11 @@ export function startSmoothScroll() {
 export function scrollToId(id: string) {
   const target = document.getElementById(id)
   if (!target) return
-  if (lenis) lenis.scrollTo(target, { duration: 1.6 })
-  else target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  // Elemento sticky no fim da página (o convite revelado): a posição medida é a "presa",
+  // não a real. O destino certo é o fim do documento.
+  const isStickyEnd = getComputedStyle(target).position === 'sticky'
+  const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
+  if (lenis) lenis.scrollTo(isStickyEnd ? 'bottom' : target, { duration: 1.6 })
+  else if (isStickyEnd) window.scrollTo({ top: document.documentElement.scrollHeight, behavior })
+  else target.scrollIntoView({ behavior })
 }
