@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { EmailForm } from '@/components/EmailForm/EmailForm'
 import { Flags } from '@/components/Flags/Flags'
 import { Logo } from '@/components/Logo'
-import { asset } from '@/lib/assets'
 import { rememberEmail } from '@/lib/email'
 import { scrollToId } from '@/lib/motion'
 import { SECTION_ID } from '@/lib/sections'
@@ -14,17 +13,6 @@ const PROOF_AVATARS = [
   { initials: 'LP', color: '#8D96BE' },
 ]
 
-function InlineIcon({ src, before = false }: { src: string; before?: boolean }) {
-  return (
-    <img
-      className={`hero__icon${before ? ' hero__icon--before' : ''}`}
-      src={asset(src)}
-      alt=""
-      width={64}
-      height={64}
-    />
-  )
-}
 
 /** Cena 1: promessa, formulário e prova social. */
 export function Hero() {
@@ -38,22 +26,16 @@ export function Hero() {
   return (
     <div className="hero">
       <Logo className="hero__logo" />
-      <h1 className="hero__title">Seu teto não é o Brasil.</h1>
+      <p className="hero__eyebrow">Vender para o mundo nunca foi o problema.</p>
+      <h1 className="hero__title">Faltava a Looe.</h1>
       <p className="hero__lede">
-        Você já sabe vender. Agora venda pra{' '}
+        Construída a partir do que vem depois do básico, o que acontece quando a sua operação
+        cruza{' '}
         <span className="nowrap">
-          gringa <Flags codes={['us', 'eu', 'pt', 'mx']} />
-        </span>
-        , receba em{' '}
-        <span className="nowrap">
-          dólar <InlineIcon src="icones/dolar.png" />
+          fronteiras <Flags codes={['us', 'eu', 'pt', 'mx']} />
         </span>{' '}
         <span className="hero__soft">
-          e veja o dinheiro cair{' '}
-          <span className="nowrap">
-            <InlineIcon src="icones/sem-trava.png" before /> sem trava
-          </span>
-          .
+          muda de escala e passa a exigir mais do que um lugar para processar pagamento.
         </span>
       </p>
 
@@ -66,7 +48,7 @@ export function Hero() {
             </button>
           </p>
         ) : (
-          <EmailForm onValid={join} />
+          <EmailForm onValid={join} submitLabel="Solicitar convite" />
         )}
       </div>
 
@@ -78,7 +60,7 @@ export function Hero() {
             </i>
           ))}
         </span>
-        +500 experts na lista
+        +500 experts na lista de espera
       </p>
     </div>
   )

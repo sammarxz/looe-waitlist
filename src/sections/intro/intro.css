@@ -18,6 +18,15 @@
   color: var(--blue);
 }
 
+.hero__eyebrow {
+  margin: 0 0 clamp(10px, 2vh, 18px);
+  color: var(--slate);
+  font-size: clamp(15px, 1.4vw, 20px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
 .hero__title {
   max-width: 11ch;
   margin: 0;
@@ -38,18 +47,6 @@
 
 .hero__soft {
   color: var(--slate);
-}
-
-.hero__icon {
-  display: inline-block;
-  width: 1.18em;
-  height: 1.18em;
-  margin-left: 0.02em;
-  vertical-align: -0.26em;
-}
-
-.hero__icon--before {
-  margin: 0 -0.04em 0 0;
 }
 
 .hero__cta {

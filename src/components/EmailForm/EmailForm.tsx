@@ -12,6 +12,8 @@ type EmailFormProps = {
   /** Campos extras dentro do mesmo formulário (ex.: faixa de faturamento). */
   children?: ReactNode
   onValid: (email: string, data: FormData) => void
+  /** Texto do botão. */
+  submitLabel?: string
 }
 
 /** Campo de e-mail + botão "Quero meu convite", com validação e mensagem de erro acessível. */
@@ -22,6 +24,7 @@ export function EmailForm({
   inputRef,
   children,
   onValid,
+  submitLabel = 'Quero meu convite',
 }: EmailFormProps) {
   const id = useId()
   const [error, setError] = useState('')
@@ -60,7 +63,7 @@ export function EmailForm({
           aria-describedby={message ? `${id}-note` : undefined}
         />
         <button className={`email-form__button email-form__button--${tone}`} type="submit">
-          Quero meu convite
+          {submitLabel}
         </button>
       </div>
       {message && (
