@@ -16,7 +16,7 @@
 .invite__title {
   margin: 0 auto;
   font-size: clamp(44px, min(12.5vw, 19vh), 180px); /* escala pela altura também: o convite cabe na tela */
-  font-weight: 800;
+  font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.03em;
   text-align: center;

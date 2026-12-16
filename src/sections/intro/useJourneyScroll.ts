@@ -55,7 +55,6 @@ export function useJourneyScroll(scope: RefObject<HTMLElement | null>, distanceK
       const panEndX = () => Math.min(margin(), innerWidth - word.scrollWidth - margin())
 
       gsap.set(word, { x: margin })
-      gsap.set(kick, { xPercent: -50 })
 
       const counter = { progress: 0 }
       const renderKm = () => {
