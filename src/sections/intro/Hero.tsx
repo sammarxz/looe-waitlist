@@ -3,8 +3,7 @@ import { EmailForm } from '@/components/EmailForm/EmailForm'
 import { Flags } from '@/components/Flags/Flags'
 import { Logo } from '@/components/Logo'
 import { rememberEmail } from '@/lib/email'
-import { scrollToId } from '@/lib/motion'
-import { SECTION_ID } from '@/lib/sections'
+import { INVITE_ERROR, requestInvite } from '@/lib/waitlist'
 
 const PROOF_AVATARS = [
   { initials: 'MA', color: '#0D1938' },
@@ -13,14 +12,15 @@ const PROOF_AVATARS = [
   { initials: 'LP', color: '#8D96BE' },
 ]
 
-
 /** Cena 1: promessa, formulário e prova social. */
 export function Hero() {
-  const [joined, setJoined] = useState(false)
+  const [joined, setJoined] = useState('')
 
-  const join = (email: string) => {
+  const join = async (email: string) => {
+    const result = await requestInvite(email)
+    if (result !== 'ok') return INVITE_ERROR[result]
     rememberEmail(email)
-    setJoined(true)
+    setJoined(email)
   }
 
   return (
@@ -29,8 +29,7 @@ export function Hero() {
       <p className="hero__eyebrow">Vender para o mundo nunca foi o problema.</p>
       <h1 className="hero__title">Faltava a Looe.</h1>
       <p className="hero__lede">
-        Construída a partir do que vem depois do básico, o que acontece quando a sua operação
-        cruza{' '}
+        Construída a partir do que vem depois do básico, o que acontece quando a sua operação cruza{' '}
         <span className="nowrap">
           fronteiras <Flags codes={['us', 'eu', 'pt', 'mx']} />
         </span>{' '}
@@ -41,12 +40,16 @@ export function Hero() {
 
       <div className="hero__cta">
         {joined ? (
-          <p className="hero__joined" role="status">
-            Pronto, você está na lista.{' '}
-            <button type="button" onClick={() => scrollToId(SECTION_ID.invite)}>
-              Conte quanto você fatura e entre antes.
-            </button>
-          </p>
+          <div className="hero__joined" role="status">
+            <svg className="hero__joined-icon" viewBox="0 0 28 28" aria-hidden="true">
+              <circle cx="14" cy="14" r="14" />
+              <path d="m9 14.4 3.3 3.2L19 11" />
+            </svg>
+            <p>
+              <strong>Pedido recebido</strong>
+              Quando o seu acesso for liberado, avisamos em {joined}.
+            </p>
+          </div>
         ) : (
           <EmailForm onValid={join} submitLabel="Solicitar convite" />
         )}

@@ -11,12 +11,16 @@ type EmailFormProps = {
   inputRef?: RefObject<HTMLInputElement | null>
   /** Campos extras dentro do mesmo formulário (ex.: faixa de faturamento). */
   children?: ReactNode
-  onValid: (email: string, data: FormData) => void
+  /**
+   * Chamado com um e-mail válido. Se devolver uma promessa, o campo mostra "Enviando pedido…"
+   * até ela terminar; uma string devolvida vira a mensagem de erro do campo.
+   */
+  onValid: (email: string, data: FormData) => void | Promise<string | void>
   /** Texto do botão. */
   submitLabel?: string
 }
 
-/** Campo de e-mail + botão "Quero meu convite", com validação e mensagem de erro acessível. */
+/** Campo de e-mail + botão, com validação, envio e mensagem de erro acessível. */
 export function EmailForm({
   tone = 'blue',
   note,
@@ -28,24 +32,34 @@ export function EmailForm({
 }: EmailFormProps) {
   const id = useId()
   const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (sending) return
     const data = new FormData(event.currentTarget)
     const email = data.get('email')?.toString().trim() ?? ''
     if (!isEmail(email)) {
-      setError(EMAIL_ERROR)
+      setError(email ? EMAIL_ERROR.invalid : EMAIL_ERROR.empty)
       inputRef?.current?.focus()
       return
     }
     setError('')
-    onValid(email, data)
+    const pending = onValid(email, data)
+    if (!pending) return
+    setSending(true)
+    try {
+      const failure = await pending
+      if (failure) setError(failure)
+    } finally {
+      setSending(false)
+    }
   }
 
   const message = error || note
 
   return (
-    <form className={`email-form email-form--${tone}`} onSubmit={handleSubmit} noValidate>
+    <form className={`email-form email-form--${tone}`} onSubmit={handleSubmit} noValidate aria-busy={sending}>
       <div className="email-form__field">
         <label className="sr-only" htmlFor={`${id}-email`}>
           Seu e-mail
@@ -59,11 +73,14 @@ export function EmailForm({
           placeholder="Seu melhor e-mail"
           autoComplete="email"
           defaultValue={defaultValue}
+          readOnly={sending}
           aria-invalid={!!error}
           aria-describedby={message ? `${id}-note` : undefined}
+          onInput={() => error && setError('')}
         />
-        <button className={`email-form__button email-form__button--${tone}`} type="submit">
-          {submitLabel}
+        <button className={`email-form__button email-form__button--${tone}`} type="submit" disabled={sending}>
+          {sending && <span className="email-form__spinner" aria-hidden="true" />}
+          {sending ? 'Enviando pedido…' : submitLabel}
         </button>
       </div>
       {message && (
@@ -72,6 +89,13 @@ export function EmailForm({
           className={`email-form__note${error ? ' email-form__note--error' : ''}`}
           role={error ? 'alert' : undefined}
         >
+          {error && (
+            <svg className="email-form__alert" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
+              <path d="M8 4.6v4.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <circle cx="8" cy="11.2" r=".9" fill="currentColor" />
+            </svg>
+          )}
           {message}
         </p>
       )}

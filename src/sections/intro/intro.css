@@ -55,21 +55,55 @@
 }
 
 .hero__joined {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 18px 22px;
+  border: 1px solid #82d59f;
+  border-radius: 20px;
+  background: #fff;
+  text-align: left;
+  animation: hero-joined-in 300ms var(--ease-out);
 }
 
-.hero__joined button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--blue);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+.hero__joined-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.hero__joined-icon circle {
+  fill: #82d59f;
+}
+
+.hero__joined-icon path {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero__joined p {
+  margin: 0;
+  color: var(--slate);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.hero__joined strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+@keyframes hero-joined-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
 
 .hero__proof {
