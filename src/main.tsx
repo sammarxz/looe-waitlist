@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/manrope'
+import 'allo-font/allo-friendly.css'
 import '@/styles/index.css'
 import { App } from '@/app/App'
 

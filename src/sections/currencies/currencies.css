@@ -22,7 +22,7 @@
   font-size: clamp(38px, 5.6vw, 88px);
   font-weight: 800;
   line-height: 0.95;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -75,7 +75,7 @@
   box-shadow: var(--coin-ring, 0 0 transparent), var(--coin-lift);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.03em;
   transition:
     box-shadow 0.2s var(--ease-out),
     scale 0.2s var(--ease-out);

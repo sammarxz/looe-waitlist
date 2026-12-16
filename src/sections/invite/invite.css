@@ -18,7 +18,7 @@
   font-size: clamp(44px, min(12.5vw, 19vh), 180px); /* escala pela altura também: o convite cabe na tela */
   font-weight: 800;
   line-height: 0.9;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.03em;
   text-align: center;
   white-space: nowrap;
 }
@@ -33,7 +33,7 @@
   color: var(--blue-200);
   font-size: clamp(19px, 1.7vw, 24px);
   line-height: 1.35;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   text-align: center;
 }
 
@@ -54,7 +54,7 @@
   margin: 0;
   font-size: clamp(24px, 2.4vw, 34px);
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.018em;
 }
 
 .invite__done small {
@@ -125,7 +125,7 @@
   color: #fff;
   font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
 }
 
 .revenue legend span {
